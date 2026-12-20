@@ -11,6 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Descompactar o zip
+        run: |
+          ZIP=$(ls *.zip | head -n 1)
+          echo "Descompactando $ZIP"
+          unzip -q "$ZIP" -d projeto
+          ls -la projeto
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,10 +27,11 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: Build debug APK
+      - name: Gerar APK
+        working-directory: projeto
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: Pixel17-Simulador-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: projeto/app/build/outputs/apk/debug/*.apk
